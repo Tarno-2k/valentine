@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valentine 💖</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(to bottom right, #ff758c, #ff7eb3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 25px;
+      border-radius: 22px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+      max-width: 480px;
+      width: 90%;
+      z-index: 2;
+      animation: pop 1s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    img {
+      width: 100%;
+      border-radius: 18px;
+      margin-bottom: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+    }
+
+    h1 {
+      margin: 10px 0;
+      color: #ff2d55;
+      font-size: 28px;
+    }
+
+    h2 {
+      margin: 10px 0;
+      color: #ff2d55;
+      font-size: 22px;
+    }
+
+    p {
+      color: #333;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 14px;
+      background: #ff2d55;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      position: relative;
+    }
+
+    button:hover {
+      background: #d9003a;
+      transform: scale(1.05);
+    }
+
+    #message {
+      margin-top: 18px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ff2d55;
+      min-height: 50px;
+      white-space: pre-line;
+    }
+
+    .small-text {
+      font-size: 13px;
+      color: #555;
+      margin-top: 8px;
+    }
+
+    /* หัวใจลอย */
+    .heart {
+      position: absolute;
+      bottom: -30px;
+      animation: floatUp 5s linear forwards;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-900px) scale(1.7);
+        opacity: 0;
+      }
+    }
+
+    /* เอฟเฟกต์หัวใจระเบิด */
+    .burst {
+      position: absolute;
+      font-size: 28px;
+      animation: burstAnim 1.2s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes burstAnim {
+      0% {
+        transform: scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--x), var(--y)) scale(1.6);
+        opacity: 0;
+      }
+    }
+
+    /* ปุ่มสองอัน */
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    /* หน้าแรก */
+    #page1 {
+      display: block;
+    }
+
+    /* หน้าสอง */
+    #page2 {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- เพลง -->
+  <audio id="bgMusic" loop>
+    <source src="love.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- หน้า 1 -->
+  <div class="card" id="page1">
+    <h1>💘 Will you be my Valentine? 💘</h1>
+    <p>ตอบดีๆนะ คนอ้วน 😆💖</p>
+
+    <div class="btn-group">
+      <button onclick="goPage2()">ตกลง 💕</button>
+      <button id="noBtn" onmouseover="moveNoBtn()">ไม่ตกลง 😝</button>
+    </div>
+
+    <div class="small-text">*ปุ่มไม่ตกลงกดไม่ได้หรอก 🤣</div>
+  </div>
+
+  <!-- หน้า 2 -->
+  <div class="card" id="page2">
+    <img src="IMG_6608.jpg" alt="รูปคู่ของเรา 💖">
+
+    <h2>ถึง คนอ้วน 💖🌹</h2>
+    <h1>สุขสันต์วันวาเลนไทน์ 💕</h1>
+
+    <p>กดปุ่มเพื่อรับคำอวยพรนะ 💌</p>
+
+    <div class="btn-group">
+      <button onclick="showWish()">กดรับคำอวยพร 💖</button>
+      <button onclick="loveBurst()">รักนะคนอ้วน 😘💘</button>
+    </div>
+
+    <div id="message"></div>
+    <div class="small-text">*เปิดเสียงด้วยนะ จะหวานขึ้นอีกกก 🎶</div>
+  </div>
+
+  <script>
+    const wishes = [
+      "ขอให้รักกันไปนานๆ นะ 💕",
+      "ขอให้ยิ้มเยอะๆ เพราะเธอน่ารักมาก 😊💗",
+      "คนอ้วนของเค้า น่ารักที่สุดเลยย 😘💖"
+    ];
+
+    // เปลี่ยนหน้า
+    function goPage2() {
+      document.getElementById("page1").style.display = "none";
+      document.getElementById("page2").style.display = "block";
+
+      // เปิดเพลง
+      const music = document.getElementById("bgMusic");
+      music.play().catch(() => {});
+    }
+
+    // ปุ่ม "ไม่ตกลง" หนีเมาส์
+    function moveNoBtn() {
+      const noBtn = document.getElementById("noBtn");
+
+      const x = Math.random() * (window.innerWidth - 150);
+      const y = Math.random() * (window.innerHeight - 100);
+
+      noBtn.style.position = "absolute";
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    }
+
+    // ฟังก์ชันพิมพ์ดีด
+    function typeWriter(text, element, speed = 45) {
+      element.innerHTML = "";
+      let i = 0;
+
+      function typing() {
+        if (i < text.length) {
+          element.innerHTML += text.charAt(i);
+          i++;
+          setTimeout(typing, speed);
+        }
+      }
+      typing();
+    }
+
+    // แสดงคำอวยพร
+    function showWish() {
+      const randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+      const msgBox = document.getElementById("message");
+
+      const music = document.getElementById("bgMusic");
+      music.play().catch(() => {});
+
+      typeWriter(randomWish, msgBox, 50);
+    }
+
+    // หัวใจลอย
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+
+      const hearts = ["💗", "💖", "💕", "💘", "❤️", "🌹"];
+      heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.fontSize = (Math.random() * 22 + 16) + "px";
+      heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 6000);
+    }
+
+    setInterval(createHeart, 220);
+
+    // หัวใจระเบิด
+    function loveBurst() {
+      const music = document.getElementById("bgMusic");
+      music.play().catch(() => {});
+
+      for (let i = 0; i < 45; i++) {
+        const burst = document.createElement("div");
+        burst.classList.add("burst");
+
+        const hearts = ["💖", "💘", "💕", "❤️", "💗"];
+        burst.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+
+        burst.style.left = (window.innerWidth / 2) + "px";
+        burst.style.top = (window.innerHeight / 2) + "px";
+
+        const x = (Math.random() * 650 - 325) + "px";
+        const y = (Math.random() * 650 - 325) + "px";
+
+        burst.style.setProperty("--x", x);
+        burst.style.setProperty("--y", y);
+
+        document.body.appendChild(burst);
+
+        setTimeout(() => {
+          burst.remove();
+        }, 1200);
+      }
+
+      const msgBox = document.getElementById("message");
+      typeWriter("รักเธอที่สุดเลยนะ คนอ้วนของเค้า 😘💖", msgBox, 45);
+    }
+  </script>
+
+</body>
+</html>
